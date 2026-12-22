@@ -1,0 +1,1103 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trailhead NOAA — Crew Weather Brief</title>
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+          colors: {
+            alpine: {
+              50: '#f0f7ff',
+              100: '#e0effe',
+              500: '#0ea5e9',
+              600: '#0284c7',
+              700: '#0369a1',
+              900: '#0c233c',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <!-- Chart.js for Hourly Temp & Precip Chart -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    /* Subtle topographic contour background pattern */
+    .topo-bg {
+      background-image: radial-gradient(circle at 20% 25%, rgba(14, 165, 233, 0.08) 0%, transparent 45%),
+                        radial-gradient(circle at 80% 75%, rgba(16, 185, 129, 0.06) 0%, transparent 40%),
+                        repeating-radial-gradient(circle at 15% 85%, transparent 0, transparent 28px, rgba(148, 163, 184, 0.04) 29px, transparent 30px);
+    }
+    .dark .topo-bg {
+      background-image: radial-gradient(circle at 20% 20%, rgba(14, 165, 233, 0.12) 0%, transparent 45%),
+                        radial-gradient(circle at 85% 80%, rgba(16, 185, 129, 0.08) 0%, transparent 40%),
+                        repeating-radial-gradient(circle at 15% 85%, transparent 0, transparent 28px, rgba(148, 163, 184, 0.05) 29px, transparent 30px);
+    }
+    /* Custom scrollbar for horizontal chips & lists */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen topo-bg transition-colors duration-200 selection:bg-sky-500/30">
+
+  <!-- Toast Notification Container (replaces alert/confirm) -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- Top Navigation Header -->
+  <header class="sticky top-0 z-30 border-b border-slate-200/80 dark:border-slate-800/80 bg-white/80 dark:bg-slate-950/80 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <!-- Brand -->
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-sky-500/20 shrink-0">
+          <i data-lucide="mountain-snow" class="w-5 h-5 text-white"></i>
+        </div>
+        <div class="truncate">
+          <h1 class="text-base sm:text-lg font-extrabold tracking-tight leading-none">
+            Trailhead <span class="text-sky-500">NOAA</span>
+          </h1>
+          <p class="text-[11px] font-medium text-slate-500 dark:text-slate-400 mt-0.5 truncate">
+            Boulder Crew • Direct api.weather.gov
+          </p>
+        </div>
+      </div>
+
+      <!-- Header Actions -->
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button id="btn-open-export" title="Export / Import Shortcuts" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+          <i data-lucide="download-cloud" class="w-4 h-4 text-slate-500 dark:text-slate-400"></i>
+          <span class="hidden sm:inline">Backup</span>
+        </button>
+        <button id="btn-open-add" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-sky-500 hover:bg-sky-600 text-white shadow-sm shadow-sky-500/25 transition-colors">
+          <i data-lucide="plus" class="w-4 h-4"></i>
+          <span>Add Spot</span>
+        </button>
+        <button id="btn-theme-toggle" title="Toggle Light / Dark Theme" class="p-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+          <i data-lucide="sun" class="w-4 h-4 hidden dark:block text-amber-400"></i>
+          <i data-lucide="moon" class="w-4 h-4 block dark:hidden text-slate-600"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-6">
+    <!-- Shared Link Banner (Shown when opened via ?lat=&lon= and not already saved) -->
+    <div id="shared-spot-banner" class="hidden mb-5 p-4 rounded-2xl border border-sky-500/30 bg-sky-500/10 dark:bg-sky-500/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="flex items-start gap-3">
+        <div class="p-2 rounded-xl bg-sky-500/20 text-sky-600 dark:text-sky-400 shrink-0">
+          <i data-lucide="share-2" class="w-4 h-4"></i>
+        </div>
+        <div>
+          <p class="text-sm font-semibold text-slate-900 dark:text-white" id="shared-spot-title">Viewing shared coordinate</p>
+          <p class="text-xs text-slate-600 dark:text-slate-300" id="shared-spot-coords"></p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="btn-save-shared" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-sky-500 hover:bg-sky-600 text-white transition-colors">
+          Save to My Crew Shortcuts
+        </button>
+        <button id="btn-dismiss-shared" class="p-1.5 rounded-xl hover:bg-slate-200/60 dark:hover:bg-slate-800/60 text-slate-500">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <!-- Left Sidebar: Crew Destination Shortcuts -->
+      <aside class="lg:col-span-4 xl:col-span-3 space-y-4">
+        <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/90 dark:bg-slate-900/80 backdrop-blur p-4 shadow-sm">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+              <i data-lucide="bookmark" class="w-3.5 h-3.5"></i>
+              Crew Shortcuts
+            </h2>
+            <span id="shortcut-count" class="text-[11px] font-mono px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">0</span>
+          </div>
+
+          <!-- Category Filter Pills -->
+          <div id="category-filters" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-2 mb-2">
+            <button data-cat="All" class="cat-pill shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-900 text-white dark:bg-white dark:text-slate-900">All</button>
+            <button data-cat="Snow/Backcountry" class="cat-pill shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700">Snow</button>
+            <button data-cat="Climbing" class="cat-pill shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700">Climb</button>
+            <button data-cat="Drive/Pass" class="cat-pill shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700">Pass</button>
+            <button data-cat="Other" class="cat-pill shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700">Other</button>
+          </div>
+
+          <!-- Shortcuts List -->
+          <div id="shortcuts-list" class="space-y-2 max-h-[60vh] overflow-y-auto pr-1">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- Quick Tip Card -->
+        <div class="hidden lg:block rounded-2xl border border-slate-200/70 dark:border-slate-800/70 bg-slate-100/60 dark:bg-slate-900/40 p-4 text-xs text-slate-600 dark:text-slate-400 space-y-1.5">
+          <p class="font-semibold text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
+            <i data-lucide="zap" class="w-3.5 h-3.5 text-amber-500"></i>
+            Pro Tip for Crew Links
+          </p>
+          <p>Paste raw <code class="font-mono text-[11px] bg-white dark:bg-slate-800 px-1 py-0.5 rounded">39.7983, -105.7772</code> straight from Google Maps, CalTopo, or Gaia into <strong>Add Spot</strong>.</p>
+        </div>
+      </aside>
+
+      <!-- Right Main Content: Fine-Grained Forecast View -->
+      <section class="lg:col-span-8 xl:col-span-9 space-y-5">
+        <!-- Crew Brief Header Card -->
+        <div id="brief-card" class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-900/90 backdrop-blur p-5 sm:p-6 shadow-sm">
+          <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+            <div class="space-y-2 min-w-0">
+              <div class="flex flex-wrap items-center gap-2">
+                <span id="brief-category" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-sky-500/15 text-sky-600 dark:text-sky-400 border border-sky-500/20">
+                  Snow / Backcountry
+                </span>
+                <span id="brief-elevation" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-mono font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                  -- ft
+                </span>
+                <span id="brief-office" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-mono font-medium bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">
+                  NOAA --
+                </span>
+              </div>
+              <h2 id="brief-name" class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white truncate">
+                Berthoud Pass
+              </h2>
+              <p id="brief-notes" class="text-sm text-slate-600 dark:text-slate-300">
+                Uphill / Winter Park &amp; Steamboat crux
+              </p>
+              <div class="flex flex-wrap items-center gap-3 text-xs font-mono text-slate-500 dark:text-slate-400 pt-1">
+                <span id="brief-coords" class="inline-flex items-center gap-1">
+                  <i data-lucide="map-pin" class="w-3.5 h-3.5"></i>
+                  39.7983, -105.7772
+                </span>
+                <span id="brief-updated" class="inline-flex items-center gap-1">
+                  <i data-lucide="clock" class="w-3.5 h-3.5"></i>
+                  Fetching...
+                </span>
+              </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex flex-wrap sm:flex-col items-stretch sm:items-end gap-2 shrink-0">
+              <div class="flex items-center gap-2">
+                <button id="btn-refresh" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+                  <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                  Refresh
+                </button>
+                <button id="btn-share-link" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-emerald-500 hover:bg-emerald-600 text-white shadow-sm shadow-emerald-500/20 transition-colors">
+                  <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
+                  Share / Copy Link
+                </button>
+              </div>
+              <div class="flex items-center gap-2 text-[11px]">
+                <a id="link-noaa-web" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 font-medium text-sky-600 dark:text-sky-400 hover:underline">
+                  <i data-lucide="external-link" class="w-3 h-3"></i>
+                  NOAA Point Page
+                </a>
+                <span class="text-slate-300 dark:text-slate-700">•</span>
+                <a id="link-radar-map" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 font-medium text-sky-600 dark:text-sky-400 hover:underline">
+                  <i data-lucide="radar" class="w-3 h-3"></i>
+                  Radar / Map
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Loading State -->
+        <div id="loading-state" class="hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-900/60 p-12 text-center space-y-3">
+          <div class="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-sky-500/10 text-sky-500">
+            <i data-lucide="loader-2" class="w-6 h-6 animate-spin"></i>
+          </div>
+          <p class="text-sm font-semibold text-slate-800 dark:text-slate-200">Fetching fine-grained NOAA grid forecast...</p>
+          <p class="text-xs text-slate-500 dark:text-slate-400 font-mono">api.weather.gov/points → forecast &amp; forecastHourly</p>
+        </div>
+
+        <!-- Error State -->
+        <div id="error-state" class="hidden rounded-2xl border border-rose-500/30 bg-rose-500/10 p-6 sm:p-8 text-center space-y-3">
+          <div class="inline-flex items-center justify-center w-11 h-11 rounded-2xl bg-rose-500/20 text-rose-500">
+            <i data-lucide="cloud-off" class="w-5 h-5"></i>
+          </div>
+          <h3 class="text-base font-bold text-rose-700 dark:text-rose-300" id="error-title">Could not load NOAA forecast</h3>
+          <p class="text-xs sm:text-sm text-rose-600/90 dark:text-rose-200/80 max-w-md mx-auto" id="error-message">
+            Make sure these coordinates are inside the United States (NOAA coverage) and try again.
+          </p>
+          <button id="btn-retry" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-rose-600 hover:bg-rose-700 text-white transition-colors">
+            <i data-lucide="rotate-cw" class="w-3.5 h-3.5"></i>
+            Try Again
+          </button>
+        </div>
+
+        <!-- Forecast Content Wrapper -->
+        <div id="forecast-content" class="space-y-5">
+          <!-- Hourly Temperature & Precip Probability Chart Card -->
+          <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-900/90 backdrop-blur p-5 shadow-sm">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+              <div>
+                <h3 class="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                  <i data-lucide="activity" class="w-4 h-4 text-sky-500"></i>
+                  Hourly Temperature &amp; Precip Chance
+                </h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Next 48 hours at this exact grid point</p>
+              </div>
+              <div class="flex items-center gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl self-start sm:self-auto">
+                <button data-hours="24" class="hour-toggle px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm">24h</button>
+                <button data-hours="48" class="hour-toggle px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">48h</button>
+              </div>
+            </div>
+            <div class="relative h-56 sm:h-64 w-full">
+              <canvas id="hourly-chart"></canvas>
+            </div>
+          </div>
+
+          <!-- 1–4 Day Forecast Periods (8 x 12-hour periods) -->
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                <i data-lucide="calendar-days" class="w-4 h-4 text-sky-500"></i>
+                1–4 Day Detailed Forecast (12-hr Periods)
+              </h3>
+              <span class="text-[11px] text-slate-500 dark:text-slate-400">Wind, temps &amp; snow/rain notes</span>
+            </div>
+            <div id="forecast-periods" class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Modal: Add / Edit Custom Shortcut -->
+  <div id="modal-shortcut" class="hidden fixed inset-0 z-40 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
+    <div class="w-full max-w-md rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xl overflow-hidden">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-200 dark:border-slate-800">
+        <h3 id="modal-shortcut-title" class="text-base font-bold text-slate-900 dark:text-white">Add Crew Shortcut</h3>
+        <button id="btn-close-shortcut-modal" class="p-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <form id="form-shortcut" class="p-5 space-y-4">
+        <input type="hidden" id="input-id" />
+
+        <!-- Smart Paste Raw Coordinates -->
+        <div class="p-3 rounded-xl bg-sky-500/10 border border-sky-500/20 space-y-2">
+          <label class="text-[11px] font-bold uppercase tracking-wider text-sky-700 dark:text-sky-400 flex items-center gap-1.5">
+            <i data-lucide="clipboard-paste" class="w-3.5 h-3.5"></i>
+            Quick Paste Coordinates
+          </label>
+          <div class="flex gap-2">
+            <input type="text" id="input-raw-coords" placeholder="e.g. 39.7983, -105.7772" class="flex-1 px-3 py-1.5 rounded-lg text-xs font-mono bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-sky-500" />
+            <button type="button" id="btn-geolocate" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 shrink-0 transition-colors" title="Use My Location">
+              <i data-lucide="locate-fixed" class="w-3.5 h-3.5 text-sky-500"></i>
+              GPS
+            </button>
+          </div>
+          <p class="text-[10px] text-slate-600 dark:text-slate-400">Paste from Google Maps, CalTopo, or Gaia to auto-fill Lat &amp; Lon.</p>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Destination Name *</label>
+          <input type="text" id="input-name" required placeholder="e.g. Loveland Pass" class="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-sky-500" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Category</label>
+          <select id="input-category" class="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-sky-500">
+            <option value="Snow/Backcountry">Snow / Backcountry</option>
+            <option value="Climbing">Climbing</option>
+            <option value="Drive/Pass">Drive / Pass</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Latitude *</label>
+            <input type="number" step="any" id="input-lat" required placeholder="39.7983" class="w-full px-3 py-2 rounded-xl text-sm font-mono bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-sky-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Longitude *</label>
+            <input type="number" step="any" id="input-lon" required placeholder="-105.7772" class="w-full px-3 py-2 rounded-xl text-sm font-mono bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-sky-500" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Short Notes (optional)</label>
+          <input type="text" id="input-notes" placeholder="e.g. North-facing bowl, icy skin track" class="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-sky-500" />
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button type="button" id="btn-cancel-shortcut" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+            Cancel
+          </button>
+          <button type="submit" class="px-4 py-2 rounded-xl text-xs font-semibold bg-sky-500 hover:bg-sky-600 text-white shadow-sm shadow-sky-500/25 transition-colors">
+            Save Shortcut
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Export / Import JSON Backup -->
+  <div id="modal-export" class="hidden fixed inset-0 z-40 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
+    <div class="w-full max-w-lg rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xl overflow-hidden">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-200 dark:border-slate-800">
+        <h3 class="text-base font-bold text-slate-900 dark:text-white">Export / Import Crew Shortcuts</h3>
+        <button id="btn-close-export-modal" class="p-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="p-5 space-y-4">
+        <p class="text-xs text-slate-600 dark:text-slate-400">
+          Copy this JSON to share your entire shortcut list with your crew, or paste a friend's JSON below to import it.
+        </p>
+        <textarea id="export-textarea" rows="8" class="w-full p-3 rounded-xl text-xs font-mono bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-sky-500"></textarea>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <button type="button" id="btn-reset-defaults" class="px-3 py-2 rounded-xl text-xs font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-500/10 transition-colors">
+            Reset Defaults
+          </button>
+          <div class="flex items-center gap-2">
+            <button type="button" id="btn-copy-json" class="px-3 py-2 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+              Copy JSON
+            </button>
+            <button type="button" id="btn-import-json" class="px-3 py-2 rounded-xl text-xs font-semibold bg-sky-500 hover:bg-sky-600 text-white transition-colors">
+              Import JSON
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Application Script -->
+  <script>
+    /**
+     * Default Boulder Crew Destination Shortcuts
+     */
+    const DEFAULT_SHORTCUTS = [
+      {
+        id: 'berthoud-pass',
+        name: 'Berthoud Pass',
+        category: 'Drive/Pass',
+        lat: 39.7983,
+        lon: -105.7772,
+        notes: 'Uphill / Winter Park & Steamboat crux'
+      },
+      {
+        id: 'winter-park-base',
+        name: 'Winter Park Resort Base',
+        category: 'Snow/Backcountry',
+        lat: 39.8868,
+        lon: -105.7625,
+        notes: 'Resort base area conditions'
+      },
+      {
+        id: 'eldorado-canyon',
+        name: 'Eldorado Canyon',
+        category: 'Climbing',
+        lat: 39.9317,
+        lon: -105.2844,
+        notes: 'Climbing — check wind & afternoon storms'
+      },
+      {
+        id: 'boulder-canyon',
+        name: 'Boulder Canyon',
+        category: 'Climbing',
+        lat: 40.0110,
+        lon: -105.3310,
+        notes: 'Climbing — aspect & sun dependent'
+      },
+      {
+        id: 'rmnp-bear-lake',
+        name: 'RMNP / Bear Lake',
+        category: 'Snow/Backcountry',
+        lat: 40.3125,
+        lon: -105.6458,
+        notes: 'Rocky Mountain National Park'
+      },
+      {
+        id: 'flatirons-chautauqua',
+        name: 'Flatirons / Chautauqua',
+        category: 'Climbing',
+        lat: 39.9986,
+        lon: -105.2816,
+        notes: 'Scrambling & frontside classics'
+      }
+    ];
+
+    const STORAGE_KEY = 'trailhead_noaa_shortcuts_v1';
+    const THEME_KEY = 'trailhead_noaa_theme';
+
+    let shortcuts = [];
+    let activeSpot = null;
+    let activeCategory = 'All';
+    let hourlyDataCache = [];
+    let chartHours = 24;
+    let hourlyChartInstance = null;
+
+    /**
+     * Toast Notification Helper (no alert/confirm)
+     */
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const colors = {
+        success: 'bg-emerald-600 text-white border-emerald-500',
+        error: 'bg-rose-600 text-white border-rose-500',
+        info: 'bg-slate-900 dark:bg-slate-800 text-white border-slate-700'
+      };
+      const toast = document.createElement('div');
+      toast.className = `pointer-events-auto flex items-center gap-2 px-4 py-3 rounded-xl border shadow-lg text-xs font-semibold transition-all duration-300 translate-y-2 opacity-0 ${colors[type] || colors.info}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+      });
+      setTimeout(() => {
+        toast.classList.add('translate-y-2', 'opacity-0');
+        setTimeout(() => toast.remove(), 300);
+      }, 3000);
+    }
+
+    /**
+     * Copy text safely (works inside iframes)
+     */
+    function copyTextToClipboard(text) {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        document.body.removeChild(textarea);
+        return true;
+      } catch (err) {
+        document.body.removeChild(textarea);
+        return false;
+      }
+    }
+
+    /**
+     * Load & Save Shortcuts in localStorage
+     */
+    function loadShortcuts() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            shortcuts = parsed;
+            return;
+          }
+        }
+      } catch (e) {
+        console.warn('Could not load shortcuts from localStorage', e);
+      }
+      shortcuts = [...DEFAULT_SHORTCUTS];
+      saveShortcuts();
+    }
+
+    function saveShortcuts() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(shortcuts));
+      } catch (e) {
+        console.warn('Could not save shortcuts', e);
+      }
+    }
+
+    /**
+     * Category badge styling helper
+     */
+    function getCategoryMeta(cat) {
+      switch (cat) {
+        case 'Snow/Backcountry':
+          return { icon: 'snowflake', label: 'Snow / Backcountry', badge: 'bg-sky-500/15 text-sky-600 dark:text-sky-400 border-sky-500/20' };
+        case 'Climbing':
+          return { icon: 'mountain', label: 'Climbing', badge: 'bg-amber-500/15 text-amber-700 dark:text-amber-400 border-amber-500/20' };
+        case 'Drive/Pass':
+          return { icon: 'route', label: 'Drive / Pass', badge: 'bg-indigo-500/15 text-indigo-700 dark:text-indigo-400 border-indigo-500/20' };
+        default:
+          return { icon: 'map-pin', label: 'Other', badge: 'bg-slate-500/15 text-slate-700 dark:text-slate-300 border-slate-500/20' };
+      }
+    }
+
+    /**
+     * Render the Shortcuts Sidebar List
+     */
+    function renderShortcuts() {
+      const listEl = document.getElementById('shortcuts-list');
+      const countEl = document.getElementById('shortcut-count');
+      const filtered = activeCategory === 'All'
+        ? shortcuts
+        : shortcuts.filter(s => s.category === activeCategory);
+
+      countEl.textContent = shortcuts.length;
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<div class="p-4 text-center text-xs text-slate-500 dark:text-slate-400 rounded-xl border border-dashed border-slate-300 dark:border-slate-700">No shortcuts in this category.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(spot => {
+        const isActive = activeSpot && activeSpot.lat === spot.lat && activeSpot.lon === spot.lon && activeSpot.name === spot.name;
+        const meta = getCategoryMeta(spot.category);
+        return `
+          <div class="group relative rounded-xl border transition-all cursor-pointer p-3 ${
+            isActive
+              ? 'border-sky-500 bg-sky-500/10 shadow-sm'
+              : 'border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/50 hover:border-sky-500/50 hover:bg-white dark:hover:bg-slate-800/70'
+          }" data-select-id="${spot.id}">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-1.5 mb-1">
+                  <i data-lucide="${meta.icon}" class="w-3.5 h-3.5 shrink-0 ${isActive ? 'text-sky-500' : 'text-slate-400'}"></i>
+                  <h4 class="text-sm font-bold truncate ${isActive ? 'text-sky-700 dark:text-sky-300' : 'text-slate-800 dark:text-slate-100'}">${escapeHtml(spot.name)}</h4>
+                </div>
+                ${spot.notes ? `<p class="text-[11px] text-slate-500 dark:text-slate-400 line-clamp-1 mb-1">${escapeHtml(spot.notes)}</p>` : ''}
+                <p class="text-[10px] font-mono text-slate-400 dark:text-slate-500">${Number(spot.lat).toFixed(4)}, ${Number(spot.lon).toFixed(4)}</p>
+              </div>
+              <div class="flex items-center gap-0.5 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity shrink-0">
+                <button type="button" data-edit-id="${spot.id}" title="Edit" class="p-1.5 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-500 hover:text-sky-500">
+                  <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                </button>
+                <button type="button" data-delete-id="${spot.id}" title="Delete" class="p-1.5 rounded-lg hover:bg-rose-100 dark:hover:bg-rose-900/40 text-slate-500 hover:text-rose-500">
+                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      lucide.createIcons();
+
+      // Bind clicks
+      listEl.querySelectorAll('[data-select-id]').forEach(el => {
+        el.addEventListener('click', (e) => {
+          if (e.target.closest('[data-edit-id]') || e.target.closest('[data-delete-id]')) return;
+          const spot = shortcuts.find(s => s.id === el.dataset.selectId);
+          if (spot) selectSpot(spot);
+        });
+      });
+
+      listEl.querySelectorAll('[data-edit-id]').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const spot = shortcuts.find(s => s.id === btn.dataset.editId);
+          if (spot) openShortcutModal(spot);
+        });
+      });
+
+      listEl.querySelectorAll('[data-delete-id]').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const id = btn.dataset.deleteId;
+          shortcuts = shortcuts.filter(s => s.id !== id);
+          saveShortcuts();
+          renderShortcuts();
+          showToast('Shortcut removed', 'info');
+        });
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    /**
+     * Select a destination and fetch live NOAA data
+     */
+    function selectSpot(spot, updateUrl = false) {
+      activeSpot = { ...spot, lat: Number(spot.lat), lon: Number(spot.lon) };
+      renderShortcuts();
+      updateBriefHeader(activeSpot);
+      fetchNOAAForecast(activeSpot.lat, activeSpot.lon);
+
+      if (updateUrl) {
+        const url = new URL(window.location.href);
+        url.searchParams.set('lat', activeSpot.lat.toFixed(4));
+        url.searchParams.set('lon', activeSpot.lon.toFixed(4));
+        url.searchParams.set('name', activeSpot.name);
+        window.history.replaceState({}, '', url.toString());
+      }
+    }
+
+    function updateBriefHeader(spot) {
+      const meta = getCategoryMeta(spot.category);
+      const badge = document.getElementById('brief-category');
+      badge.className = `inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${meta.badge}`;
+      badge.innerHTML = `<i data-lucide="${meta.icon}" class="w-3 h-3"></i> ${meta.label}`;
+
+      document.getElementById('brief-name').textContent = spot.name;
+      document.getElementById('brief-notes').textContent = spot.notes || 'Coordinate-specific NOAA forecast brief';
+      document.getElementById('brief-coords').innerHTML = `<i data-lucide="map-pin" class="w-3.5 h-3.5"></i> ${spot.lat.toFixed(4)}, ${spot.lon.toFixed(4)}`;
+
+      // Official NOAA Point Forecast & Radar Links
+      document.getElementById('link-noaa-web').href = `https://forecast.weather.gov/MapClick.php?lat=${spot.lat}&lon=${spot.lon}`;
+      document.getElementById('link-radar-map').href = `https://radar.weather.gov/?settings=v1_eyJhZ2VuZGEiOnsiaWQiOiJ3ZWF0aGVyIiwiY2VudGVyIjpb${spot.lon},${spot.lat}%5DLCJ6b29tIjoxMH19`;
+
+      lucide.createIcons();
+    }
+
+    /**
+     * Fetch Real-Time Data from api.weather.gov
+     */
+    async function fetchNOAAForecast(lat, lon) {
+      const loadingEl = document.getElementById('loading-state');
+      const errorEl = document.getElementById('error-state');
+      const contentEl = document.getElementById('forecast-content');
+
+      loadingEl.classList.remove('hidden');
+      errorEl.classList.add('hidden');
+      contentEl.classList.add('hidden');
+      document.getElementById('brief-updated').innerHTML = `<i data-lucide="clock" class="w-3.5 h-3.5"></i> Updating...`;
+      lucide.createIcons();
+
+      try {
+        const latFixed = Number(lat).toFixed(4);
+        const lonFixed = Number(lon).toFixed(4);
+        const pointsRes = await fetch(`https://api.weather.gov/points/${latFixed},${lonFixed}`);
+
+        if (!pointsRes.ok) {
+          throw new Error(pointsRes.status === 404
+            ? 'NOAA only covers US coordinates. Please double-check your Latitude and Longitude.'
+            : `NOAA points API returned HTTP ${pointsRes.status}.`);
+        }
+
+        const pointsData = await pointsRes.json();
+        const props = pointsData.properties;
+
+        // Fetch 12-hour forecast and hourly forecast in parallel
+        const [forecastRes, hourlyRes] = await Promise.all([
+          fetch(props.forecast),
+          fetch(props.forecastHourly)
+        ]);
+
+        if (!forecastRes.ok || !hourlyRes.ok) {
+          throw new Error('NOAA forecast endpoint is temporarily slow or unavailable. Please try again in a moment.');
+        }
+
+        const forecastJson = await forecastRes.json();
+        const hourlyJson = await hourlyRes.json();
+
+        // Update elevation & office in header
+        const elevMeters = forecastJson.properties?.elevation?.value;
+        const elevFeet = elevMeters != null ? Math.round(elevMeters * 3.28084).toLocaleString() : '--';
+        document.getElementById('brief-elevation').textContent = `${elevFeet} ft`;
+        document.getElementById('brief-office').textContent = `NOAA ${props.gridId || '--'}`;
+
+        const nowStr = new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+        document.getElementById('brief-updated').innerHTML = `<i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-emerald-500"></i> Updated ${nowStr}`;
+
+        // Render 1-4 day periods (first 8 x 12-hr periods)
+        renderForecastPeriods(forecastJson.properties.periods.slice(0, 8));
+
+        // Cache and render hourly chart
+        hourlyDataCache = hourlyJson.properties.periods.slice(0, 48);
+        renderHourlyChart();
+
+        loadingEl.classList.add('hidden');
+        contentEl.classList.remove('hidden');
+        lucide.createIcons();
+      } catch (err) {
+        console.error('NOAA Fetch Error:', err);
+        loadingEl.classList.add('hidden');
+        errorEl.classList.remove('hidden');
+        document.getElementById('error-message').textContent = err.message || 'Unable to fetch forecast from api.weather.gov.';
+        document.getElementById('brief-updated').innerHTML = `<i data-lucide="alert-circle" class="w-3.5 h-3.5 text-rose-500"></i> Error`;
+        lucide.createIcons();
+      }
+    }
+
+    /**
+     * Render 1-4 Day Period Cards
+     */
+    function renderForecastPeriods(periods) {
+      const container = document.getElementById('forecast-periods');
+      container.innerHTML = periods.map(p => {
+        const isSnow = /snow|blizzard|flurr|sleet/i.test(p.shortForecast + ' ' + p.detailedForecast);
+        const isRain = /rain|shower|storm|thunder/i.test(p.shortForecast);
+        const pop = p.probabilityOfPrecipitation?.value;
+        const iconName = isSnow ? 'cloud-snow' : isRain ? 'cloud-rain' : p.isDaytime ? 'sun' : 'moon';
+        const iconColor = isSnow ? 'text-sky-400' : isRain ? 'text-indigo-400' : p.isDaytime ? 'text-amber-400' : 'text-slate-400';
+
+        // Highlight wind/snow clues
+        const tempClass = p.isDaytime
+          ? 'text-slate-900 dark:text-white'
+          : 'text-sky-600 dark:text-sky-300';
+
+        return `
+          <article class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-900/90 p-4 shadow-sm hover:border-sky-500/40 transition-colors flex flex-col gap-2.5">
+            <div class="flex items-start justify-between gap-3">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center shrink-0">
+                  <i data-lucide="${iconName}" class="w-5 h-5 ${iconColor}"></i>
+                </div>
+                <div class="min-w-0">
+                  <h4 class="text-sm font-bold text-slate-900 dark:text-white truncate">${escapeHtml(p.name)}</h4>
+                  <p class="text-[11px] font-medium text-slate-500 dark:text-slate-400 truncate">${escapeHtml(p.shortForecast)}</p>
+                </div>
+              </div>
+              <div class="text-right shrink-0">
+                <div class="text-xl font-extrabold font-mono leading-none ${tempClass}">${p.temperature}°${p.temperatureUnit}</div>
+                ${pop != null ? `<div class="text-[10px] font-mono text-sky-600 dark:text-sky-400 mt-1">${pop}% precip</div>` : ''}
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2 text-[11px] font-mono text-slate-600 dark:text-slate-300">
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800">
+                <i data-lucide="wind" class="w-3 h-3 text-slate-400"></i>
+                ${escapeHtml(p.windSpeed)} ${escapeHtml(p.windDirection)}
+              </span>
+            </div>
+
+            <p class="text-xs leading-relaxed text-slate-600 dark:text-slate-300 border-t border-slate-100 dark:border-slate-800 pt-2">
+              ${escapeHtml(p.detailedForecast)}
+            </p>
+          </article>
+        `;
+      }).join('');
+    }
+
+    /**
+     * Render Chart.js Hourly Temperature & Precip Probability
+     */
+    function renderHourlyChart() {
+      if (!hourlyDataCache.length) return;
+      const slice = hourlyDataCache.slice(0, chartHours);
+      const labels = slice.map(p => {
+        const d = new Date(p.startTime);
+        const day = d.toLocaleDateString([], { weekday: 'short' });
+        const hr = d.toLocaleTimeString([], { hour: 'numeric' });
+        return `${day} ${hr}`;
+      });
+      const temps = slice.map(p => p.temperature);
+      const pops = slice.map(p => p.probabilityOfPrecipitation?.value ?? 0);
+
+      const isDark = document.documentElement.classList.contains('dark');
+      const gridColor = isDark ? 'rgba(148, 163, 184, 0.12)' : 'rgba(100, 116, 139, 0.12)';
+      const tickColor = isDark ? '#94a3b8' : '#64748b';
+
+      const ctx = document.getElementById('hourly-chart').getContext('2d');
+      if (hourlyChartInstance) {
+        hourlyChartInstance.destroy();
+      }
+
+      hourlyChartInstance = new Chart(ctx, {
+        data: {
+          labels,
+          datasets: [
+            {
+              type: 'line',
+              label: 'Temp (°F)',
+              data: temps,
+              borderColor: '#0ea5e9',
+              backgroundColor: 'rgba(14, 165, 233, 0.15)',
+              borderWidth: 2.5,
+              tension: 0.35,
+              pointRadius: 2,
+              pointHoverRadius: 5,
+              fill: true,
+              yAxisID: 'yTemp'
+            },
+            {
+              type: 'bar',
+              label: 'Precip %',
+              data: pops,
+              backgroundColor: isDark ? 'rgba(99, 102, 241, 0.38)' : 'rgba(99, 102, 241, 0.25)',
+              borderRadius: 4,
+              yAxisID: 'yPop'
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: {
+              labels: { color: tickColor, boxWidth: 12, font: { size: 11, weight: '600' } }
+            },
+            tooltip: {
+              backgroundColor: isDark ? '#0f172a' : '#ffffff',
+              titleColor: isDark ? '#f8fafc' : '#0f172a',
+              bodyColor: isDark ? '#cbd5e1' : '#334155',
+              borderColor: isDark ? '#334155' : '#e2e8f0',
+              borderWidth: 1,
+              padding: 10
+            }
+          },
+          scales: {
+            x: {
+              ticks: { color: tickColor, maxTicksLimit: 8, font: { size: 10 } },
+              grid: { display: false }
+            },
+            yTemp: {
+              type: 'linear',
+              position: 'left',
+              ticks: { color: tickColor, font: { size: 10 }, callback: v => `${v}°` },
+              grid: { color: gridColor }
+            },
+            yPop: {
+              type: 'linear',
+              position: 'right',
+              min: 0,
+              max: 100,
+              ticks: { color: tickColor, font: { size: 10 }, callback: v => `${v}%` },
+              grid: { display: false }
+            }
+          }
+        }
+      });
+    }
+
+    /**
+     * Shortcut Add / Edit Modal Logic
+     */
+    function openShortcutModal(spot = null) {
+      const modal = document.getElementById('modal-shortcut');
+      document.getElementById('modal-shortcut-title').textContent = spot ? 'Edit Crew Shortcut' : 'Add Crew Shortcut';
+      document.getElementById('input-id').value = spot ? spot.id : '';
+      document.getElementById('input-name').value = spot ? spot.name : '';
+      document.getElementById('input-category').value = spot ? spot.category : 'Snow/Backcountry';
+      document.getElementById('input-lat').value = spot ? spot.lat : '';
+      document.getElementById('input-lon').value = spot ? spot.lon : '';
+      document.getElementById('input-notes').value = spot ? (spot.notes || '') : '';
+      document.getElementById('input-raw-coords').value = '';
+      modal.classList.remove('hidden');
+    }
+
+    function closeShortcutModal() {
+      document.getElementById('modal-shortcut').classList.add('hidden');
+    }
+
+    /**
+     * Auto-parse raw "lat, lon" string pasted from Maps/CalTopo/Gaia
+     */
+    document.getElementById('input-raw-coords').addEventListener('input', (e) => {
+      const match = e.target.value.match(/(-?\d{1,3}\.\d+)\s*[,;\s]\s*(-?\d{1,3}\.\d+)/);
+      if (match) {
+        document.getElementById('input-lat').value = parseFloat(match[1]).toFixed(4);
+        document.getElementById('input-lon').value = parseFloat(match[2]).toFixed(4);
+        showToast('Coordinates parsed!', 'success');
+      }
+    });
+
+    /**
+     * Browser Geolocation ("Use My Location")
+     */
+    document.getElementById('btn-geolocate').addEventListener('click', () => {
+      if (!navigator.geolocation) {
+        showToast('Geolocation not supported by your browser', 'error');
+        return;
+      }
+      showToast('Getting GPS fix...', 'info');
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          document.getElementById('input-lat').value = pos.coords.latitude.toFixed(4);
+          document.getElementById('input-lon').value = pos.coords.longitude.toFixed(4);
+          if (!document.getElementById('input-name').value) {
+            document.getElementById('input-name').value = 'Current Location';
+          }
+          showToast('GPS coordinates filled!', 'success');
+        },
+        () => showToast('Could not access GPS location', 'error')
+      );
+    });
+
+    /**
+     * Save Shortcut Form Submit
+     */
+    document.getElementById('form-shortcut').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const id = document.getElementById('input-id').value || `spot-${Date.now()}`;
+      const spot = {
+        id,
+        name: document.getElementById('input-name').value.trim(),
+        category: document.getElementById('input-category').value,
+        lat: parseFloat(document.getElementById('input-lat').value),
+        lon: parseFloat(document.getElementById('input-lon').value),
+        notes: document.getElementById('input-notes').value.trim()
+      };
+
+      const existingIdx = shortcuts.findIndex(s => s.id === id);
+      if (existingIdx >= 0) {
+        shortcuts[existingIdx] = spot;
+        showToast('Shortcut updated', 'success');
+      } else {
+        shortcuts.unshift(spot);
+        showToast('Shortcut added to your crew list!', 'success');
+      }
+      saveShortcuts();
+      closeShortcutModal();
+      selectSpot(spot);
+    });
+
+    /**
+     * Export / Import Modal Logic
+     */
+    const exportModal = document.getElementById('modal-export');
+    document.getElementById('btn-open-export').addEventListener('click', () => {
+      document.getElementById('export-textarea').value = JSON.stringify(shortcuts, null, 2);
+      exportModal.classList.remove('hidden');
+    });
+    document.getElementById('btn-close-export-modal').addEventListener('click', () => exportModal.classList.add('hidden'));
+    document.getElementById('btn-copy-json').addEventListener('click', () => {
+      const ok = copyTextToClipboard(document.getElementById('export-textarea').value);
+      showToast(ok ? 'JSON copied to clipboard' : 'Copy failed', ok ? 'success' : 'error');
+    });
+    document.getElementById('btn-import-json').addEventListener('click', () => {
+      try {
+        const parsed = JSON.parse(document.getElementById('export-textarea').value);
+        if (!Array.isArray(parsed)) throw new Error('Must be a JSON array');
+        shortcuts = parsed;
+        saveShortcuts();
+        renderShortcuts();
+        exportModal.classList.add('hidden');
+        showToast(`Imported ${parsed.length} shortcuts!`, 'success');
+      } catch (err) {
+        showToast('Invalid JSON format', 'error');
+      }
+    });
+    document.getElementById('btn-reset-defaults').addEventListener('click', () => {
+      shortcuts = [...DEFAULT_SHORTCUTS];
+      saveShortcuts();
+      renderShortcuts();
+      exportModal.classList.add('hidden');
+      selectSpot(shortcuts[0]);
+      showToast('Reset to default Boulder crew shortcuts', 'info');
+    });
+
+    /**
+     * Theme Toggle (Light / Dark)
+     */
+    function applyTheme(theme) {
+      if (theme === 'light') {
+        document.documentElement.classList.remove('dark');
+      } else {
+        document.documentElement.classList.add('dark');
+      }
+      localStorage.setItem(THEME_KEY, theme);
+      if (hourlyDataCache.length) renderHourlyChart();
+    }
+
+    document.getElementById('btn-theme-toggle').addEventListener('click', () => {
+      const isDark = document.documentElement.classList.contains('dark');
+      applyTheme(isDark ? 'light' : 'dark');
+    });
+
+    /**
+     * Wire up other UI events
+     */
+    document.getElementById('btn-open-add').addEventListener('click', () => openShortcutModal());
+    document.getElementById('btn-close-shortcut-modal').addEventListener('click', closeShortcutModal);
+    document.getElementById('btn-cancel-shortcut').addEventListener('click', closeShortcutModal);
+    document.getElementById('btn-refresh').addEventListener('click', () => {
+      if (activeSpot) fetchNOAAForecast(activeSpot.lat, activeSpot.lon);
+    });
+    document.getElementById('btn-retry').addEventListener('click', () => {
+      if (activeSpot) fetchNOAAForecast(activeSpot.lat, activeSpot.lon);
+    });
+
+    // Share / Copy URL Query Link
+    document.getElementById('btn-share-link').addEventListener('click', () => {
+      if (!activeSpot) return;
+      const url = new URL(window.location.href);
+      url.search = '';
+      url.searchParams.set('lat', activeSpot.lat.toFixed(4));
+      url.searchParams.set('lon', activeSpot.lon.toFixed(4));
+      url.searchParams.set('name', activeSpot.name);
+      const ok = copyTextToClipboard(url.toString());
+      showToast(ok ? `Share link copied for ${activeSpot.name}!` : 'Could not copy link', ok ? 'success' : 'error');
+    });
+
+    // Category Filter Pills
+    document.querySelectorAll('.cat-pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeCategory = btn.dataset.cat;
+        document.querySelectorAll('.cat-pill').forEach(b => {
+          b.className = 'cat-pill shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700';
+        });
+        btn.className = 'cat-pill shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-900 text-white dark:bg-white dark:text-slate-900';
+        renderShortcuts();
+      });
+    });
+
+    // 24h / 48h Chart Toggle
+    document.querySelectorAll('.hour-toggle').forEach(btn => {
+      btn.addEventListener('click', () => {
+        chartHours = Number(btn.dataset.hours);
+        document.querySelectorAll('.hour-toggle').forEach(b => {
+          b.className = 'hour-toggle px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white';
+        });
+        btn.className = 'hour-toggle px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm';
+        renderHourlyChart();
+      });
+    });
+
+    /**
+     * App Bootstrap
+     */
+    window.addEventListener('DOMContentLoaded', () => {
+      const savedTheme = localStorage.getItem(THEME_KEY) || 'dark';
+      applyTheme(savedTheme);
+      loadShortcuts();
+      lucide.createIcons();
+
+      // Check URL params for shared link (?lat=...&lon=...&name=...)
+      const params = new URLSearchParams(window.location.search);
+      const qLat = parseFloat(params.get('lat'));
+      const qLon = parseFloat(params.get('lon'));
+      const qName = params.get('name');
+
+      if (!isNaN(qLat) && !isNaN(qLon)) {
+        const sharedSpot = {
+          id: `shared-${Date.now()}`,
+          name: qName || 'Shared Coordinate',
+          category: 'Other',
+          lat: qLat,
+          lon: qLon,
+          notes: 'Opened from crew share link'
+        };
+        const alreadySaved = shortcuts.find(
+          s => Math.abs(s.lat - qLat) < 0.001 && Math.abs(s.lon - qLon) < 0.001
+        );
+        if (!alreadySaved) {
+          const banner = document.getElementById('shared-spot-banner');
+          banner.classList.remove('hidden');
+          document.getElementById('shared-spot-title').textContent = `Shared spot: ${sharedSpot.name}`;
+          document.getElementById('shared-spot-coords').textContent = `${qLat.toFixed(4)}, ${qLon.toFixed(4)}`;
+          document.getElementById('btn-save-shared').addEventListener('click', () => {
+            shortcuts.unshift(sharedSpot);
+            saveShortcuts();
+            renderShortcuts();
+            banner.classList.add('hidden');
+            showToast('Saved to your shortcuts!', 'success');
+          });
+          document.getElementById('btn-dismiss-shared').addEventListener('click', () => {
+            banner.classList.add('hidden');
+          });
+        }
+        selectSpot(alreadySaved || sharedSpot);
+      } else {
+        selectSpot(shortcuts[0]);
+      }
+    });
+  </script>
+</body>
+</html>
