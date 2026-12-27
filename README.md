@@ -1,6 +1,10 @@
 # Trailhead NOAA (`NOAA_fast_forecast`)
 
-Fast, fine-grained NOAA weather forecasts for exact GPS coordinates—built for climbing, backcountry ski/splitboard, and mountain travel crews.
+Fast, fine-grained NOAA weather forecasts for exact GPS coordinates—built for climbing, backcountry ski/splitboard, mountain biking, and Colorado travel.  (ai prompt generated convenient data scrapper)  
+
+my starter prompt was something like:  I'd like an app that I can post to my climbing and snow sports (etc.) friends to make it easy to get specific fine grained NOAA forecasts for coordinates, with shortcuts to common destinations for our crew based in the front range around Boulder CO, and the ability to easily make more such coordinate shortcuts.
+
+It added some features on it's own (e.g. the gps based local NOAA scrape).  I added more locations and prompted for some features (e.g. the buttons to go directly to the NOAA data itself, should anyone want to check.
 
 **Live App:** [lukemcculloch.github.io/NOAA_fast_forecast/src/](https://lukemcculloch.github.io/NOAA_fast_forecast/src/)
 
