@@ -248,6 +248,7 @@
             <button data-cat="All" class="cat-pill shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-900 text-white dark:bg-white dark:text-slate-900">All</button>
             <button data-cat="Snow/Backcountry" class="cat-pill shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-200/80 text-slate-700 dark:bg-slate-800 dark:text-slate-300 hover:bg-slate-300 dark:hover:bg-slate-700">Snow</button>
             <button data-cat="Climbing" class="cat-pill shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-200/80 text-slate-700 dark:bg-slate-800 dark:text-slate-300 hover:bg-slate-300 dark:hover:bg-slate-700">Climb</button>
+            <button data-cat="Biking" class="cat-pill shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-200/80 text-slate-700 dark:bg-slate-800 dark:text-slate-300 hover:bg-slate-300 dark:hover:bg-slate-700">Bike</button>
             <button data-cat="Drive/Pass" class="cat-pill shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-200/80 text-slate-700 dark:bg-slate-800 dark:text-slate-300 hover:bg-slate-300 dark:hover:bg-slate-700">Pass</button>
             <button data-cat="Other" class="cat-pill shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-200/80 text-slate-700 dark:bg-slate-800 dark:text-slate-300 hover:bg-slate-300 dark:hover:bg-slate-700">Other</button>
           </div>
@@ -716,6 +717,7 @@
           <select id="input-category" class="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700">
             <option value="Snow/Backcountry">Snow / Backcountry</option>
             <option value="Climbing">Climbing</option>
+            <option value="Biking">Biking</option>
             <option value="Drive/Pass">Drive / Pass</option>
             <option value="Other">Other</option>
           </select>
@@ -882,6 +884,158 @@
           lat: 40.4002,
           lon: -105.5926,
           notes: 'RMNP backcountry snow & old ski area'
+        },
+        {
+          id: 'arapahoe-basin',
+          name: 'Arapahoe Basin (A-Basin)',
+          category: 'Snow/Backcountry',
+          lat: 39.6417,
+          lon: -105.8717,
+          notes: 'High-elevation Continental Divide skiing'
+        },
+        {
+          id: 'copper-mountain',
+          name: 'Copper Mountain',
+          category: 'Snow/Backcountry',
+          lat: 39.4689,
+          lon: -106.1572,
+          notes: 'I-70 Summit County — bowls & alpine wind'
+        },
+        {
+          id: 'breckenridge',
+          name: 'Breckenridge',
+          category: 'Snow/Backcountry',
+          lat: 39.4750,
+          lon: -106.0736,
+          notes: 'Tenmile Range — Peak 8/9/10 & Imperial'
+        },
+        {
+          id: 'crested-butte',
+          name: 'Crested Butte',
+          category: 'Snow/Backcountry',
+          lat: 38.8997,
+          lon: -106.9650,
+          notes: 'Gunnison Valley — North Face & extremes'
+        },
+        {
+          id: 'wolf-creek',
+          name: 'Wolf Creek Ski Area',
+          category: 'Snow/Backcountry',
+          lat: 37.4722,
+          lon: -106.7933,
+          notes: 'San Juan powder magnet — Wolf Creek Pass'
+        },
+        {
+          id: 'beaver-creek',
+          name: 'Beaver Creek Resort',
+          category: 'Snow/Backcountry',
+          lat: 39.5978,
+          lon: -106.5137,
+          notes: 'Vail Valley — Birds of Prey & bowls'
+        },
+        {
+          id: 'rifle-mountain-park',
+          name: 'Rifle Mountain Park',
+          category: 'Climbing',
+          lat: 39.7224,
+          lon: -107.6919,
+          notes: 'Limestone sport climbing — canyon seep & temps'
+        },
+        {
+          id: 'clear-creek-canyon',
+          name: 'Clear Creek Canyon',
+          category: 'Climbing',
+          lat: 39.7528,
+          lon: -105.2344,
+          notes: 'Golden crags — sun/shade & afternoon storms'
+        },
+        {
+          id: 'staunton-state-park',
+          name: 'Staunton State Park',
+          category: 'Climbing',
+          lat: 39.5167,
+          lon: -105.4000,
+          notes: 'Granite multipitch & cragging near Conifer'
+        },
+        {
+          id: 'shelf-road',
+          name: 'Shelf Road',
+          category: 'Climbing',
+          lat: 38.6288,
+          lon: -105.2274,
+          notes: 'Cañon City limestone — winter sun & wind'
+        },
+        {
+          id: 'south-platte',
+          name: 'South Platte / Cathedral Spires',
+          category: 'Climbing',
+          lat: 39.4223,
+          lon: -105.2558,
+          notes: 'Granite domes & cracks — watch afternoon thunder'
+        },
+        {
+          id: 'red-river-gorge',
+          name: 'Red River Gorge, KY',
+          category: 'Climbing',
+          lat: 37.8339,
+          lon: -83.6078,
+          notes: 'Sandstone sport & trad — rain/humidity & drying'
+        },
+        {
+          id: 'new-river-gorge',
+          name: 'New River Gorge, WV',
+          category: 'Climbing',
+          lat: 38.0700,
+          lon: -81.0758,
+          notes: 'Nuttall sandstone — temps, wind & precip'
+        },
+        {
+          id: 'red-rock-canyon-nv',
+          name: 'Red Rock Canyon, NV',
+          category: 'Climbing',
+          lat: 36.1356,
+          lon: -115.4272,
+          notes: 'Aztec sandstone — wait 24-48h after rain!'
+        },
+        {
+          id: 'moab-slickrock',
+          name: 'Moab (Slickrock / Sand Flats), UT',
+          category: 'Biking',
+          lat: 38.5814,
+          lon: -109.5194,
+          notes: 'Slickrock, Whole Enchilada & desert singletrack'
+        },
+        {
+          id: 'fruita-18-road',
+          name: 'Fruita (18 Road)',
+          category: 'Biking',
+          lat: 39.2512,
+          lon: -108.7196,
+          notes: 'North Fruita Desert — watch clay mud after rain'
+        },
+        {
+          id: 'grand-junction-lunch-loops',
+          name: 'Grand Junction (Lunch Loops)',
+          category: 'Biking',
+          lat: 39.0573,
+          lon: -108.5714,
+          notes: 'Tabeguache / Gunny Loop technical desert riding'
+        },
+        {
+          id: 'buffalo-creek',
+          name: 'Buffalo Creek (Pine)',
+          category: 'Biking',
+          lat: 39.3443,
+          lon: -105.2573,
+          notes: 'Fast decomposed-granite flow — dries quickly'
+        },
+        {
+          id: 'monarch-crest-salida',
+          name: 'Monarch Crest / Salida',
+          category: 'Biking',
+          lat: 38.4967,
+          lon: -106.3256,
+          notes: '11,300+ ft Continental Divide — watch lightning'
         }
       ];
 
@@ -1137,7 +1291,7 @@
           const name = String(item.name || '').trim();
           if (!name || !Number.isFinite(lat) || !Number.isFinite(lon)) continue;
           if (lat < -90 || lat > 90 || lon < -180 || lon > 180) continue;
-          const validCats = ['Snow/Backcountry', 'Climbing', 'Drive/Pass', 'Other'];
+          const validCats = ['Snow/Backcountry', 'Climbing', 'Biking', 'Drive/Pass', 'Other'];
           out.push({
             id: String(item.id || `spot-${Date.now()}-${i}`),
             name,
@@ -1566,6 +1720,8 @@
             return { icon: 'snowflake', label: 'Snow / Backcountry', badge: 'bg-sky-500/15 text-sky-700 dark:text-sky-300 border-sky-500/25' };
           case 'Climbing':
             return { icon: 'mountain', label: 'Climbing', badge: 'bg-amber-500/15 text-amber-800 dark:text-amber-300 border-amber-500/25' };
+          case 'Biking':
+            return { icon: 'bike', label: 'Biking', badge: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/25' };
           case 'Drive/Pass':
             return { icon: 'route', label: 'Drive / Pass', badge: 'bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border-indigo-500/25' };
           default:
