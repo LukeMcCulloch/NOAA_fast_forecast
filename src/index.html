@@ -866,11 +866,28 @@
           lat: 40.3125,
           lon: -105.6458,
           notes: 'Rocky Mountain National Park trailhead'
+        },
+        {
+          id: 'caribou-trailhead',
+          name: 'Caribou Trailhead',
+          category: 'Snow/Backcountry',
+          lat: 39.9805,
+          lon: -105.5780,
+          notes: 'Backcountry touring near Nederland / Caribou'
+        },
+        {
+          id: 'rmnp-hidden-valley',
+          name: 'RMNP / Hidden Valley',
+          category: 'Snow/Backcountry',
+          lat: 40.4002,
+          lon: -105.5926,
+          notes: 'RMNP backcountry snow & old ski area'
         }
       ];
 
       const STORAGE_KEY = 'trailhead_noaa_shortcuts_v2';
       const LEGACY_STORAGE_KEY = 'trailhead_noaa_shortcuts_v1';
+      const SEEDED_DEFAULTS_KEY = 'trailhead_noaa_seeded_defaults_v1';
       const THEME_KEY = 'trailhead_noaa_theme';
       const PREFS_KEY = 'trailhead_noaa_display_prefs_v1';
       const MAX_HOURS = 96;
@@ -1069,6 +1086,12 @@
        * Persistence: Shortcuts & Display Prefs
        */
       function loadShortcuts() {
+        let seededIds = new Set();
+        try {
+          const rawSeeded = localStorage.getItem(SEEDED_DEFAULTS_KEY);
+          if (rawSeeded) seededIds = new Set(JSON.parse(rawSeeded));
+        } catch (_) {}
+
         try {
           const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_STORAGE_KEY);
           if (raw) {
@@ -1076,6 +1099,18 @@
             const cleaned = sanitizeShortcuts(parsed);
             if (cleaned.length > 0) {
               shortcuts = cleaned;
+              // Auto-add any newly introduced permanent defaults not yet seeded in this browser
+              let changed = false;
+              for (const def of DEFAULT_SHORTCUTS) {
+                const alreadyExists = shortcuts.some(s => s.id === def.id || (Math.abs(s.lat - def.lat) < 0.0005 && Math.abs(s.lon - def.lon) < 0.0005));
+                if (!seededIds.has(def.id) && !alreadyExists) {
+                  shortcuts.push({ ...def });
+                  changed = true;
+                }
+                seededIds.add(def.id);
+              }
+              try { localStorage.setItem(SEEDED_DEFAULTS_KEY, JSON.stringify([...seededIds])); } catch (_) {}
+              if (changed) saveShortcuts();
               return;
             }
           }
@@ -1083,6 +1118,7 @@
           console.warn('Could not read shortcuts:', err);
         }
         shortcuts = DEFAULT_SHORTCUTS.map(s => ({ ...s }));
+        try { localStorage.setItem(SEEDED_DEFAULTS_KEY, JSON.stringify(DEFAULT_SHORTCUTS.map(s => s.id))); } catch (_) {}
         saveShortcuts();
       }
 
