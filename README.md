@@ -1,8 +1,8 @@
-# Trailhead NOAA (`detailedN-OAAforecastsEasily`)
+# Trailhead NOAA (`NOAA_fast_forecast`)
 
 Fast, fine-grained NOAA weather forecasts for exact GPS coordinates—built for climbing, backcountry ski/splitboard, and mountain travel crews.
 
-**Live App:** [lukemcculloch.github.io/detailedN-OAAforecastsEasily/src/](https://lukemcculloch.github.io/detailedN-OAAforecastsEasily/src/)
+**Live App:** [lukemcculloch.github.io/NOAA_fast_forecast/src/](https://lukemcculloch.github.io/NOAA_fast_forecast/src/)
 
 ## What You Can Do
 - **Pick a Crew Shortcut:** Pre-loaded with Colorado spots (defaulting to **Berthoud Pass**), plus Winter Park, Loveland Pass, Eldorado Canyon, Boulder Canyon, Flatirons, and RMNP / Bear Lake.
