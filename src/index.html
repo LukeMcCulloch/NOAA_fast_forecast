@@ -341,15 +341,26 @@
                   Forecast Discussion
                 </a>
               </div>
-              <!-- Colorado Travel / Avy Quick Links (shown for CO coords) -->
-              <div id="co-quick-links" class="hidden flex flex-wrap items-center gap-1.5">
-                <a href="https://avalanche.state.co.us/forecasts" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-semibold bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-500/30 hover:bg-amber-500/25 transition-colors">
-                  <i data-lucide="triangle-alert" class="w-3 h-3"></i>
-                  <span id="caic-link-label">CAIC Forecasts</span>
+              <!-- Colorado Travel / Avy Quick Links & National NOAA Decision Tools -->
+              <div class="flex flex-wrap items-center justify-end gap-1.5">
+                <div id="co-quick-links" class="hidden flex flex-wrap items-center gap-1.5">
+                  <a href="https://avalanche.state.co.us/forecasts" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-semibold bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-500/30 hover:bg-amber-500/25 transition-colors">
+                    <i data-lucide="triangle-alert" class="w-3 h-3"></i>
+                    <span id="caic-link-label">CAIC Forecasts</span>
+                  </a>
+                  <a href="https://cotrip.org" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-semibold bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/25 transition-colors">
+                    <i data-lucide="video" class="w-3 h-3"></i>
+                    <span id="cotrip-link-label">CDOT COtrip</span>
+                  </a>
+                </div>
+                <a href="https://www.wpc.ncep.noaa.gov/wwd/wssi/wssi.php" target="_blank" rel="noopener noreferrer" title="NOAA Winter Storm Severity Index" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-semibold bg-slate-200/70 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700 hover:bg-slate-300/70 dark:hover:bg-slate-700 transition-colors">
+                  WSSI Impact
                 </a>
-                <a href="https://cotrip.org" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-semibold bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/25 transition-colors">
-                  <i data-lucide="video" class="w-3 h-3"></i>
-                  <span id="cotrip-link-label">CDOT COtrip</span>
+                <a href="https://www.weather.gov/winter" target="_blank" rel="noopener noreferrer" title="NOAA Probabilistic Snowfall (10th / 50th / 90th)" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-semibold bg-slate-200/70 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700 hover:bg-slate-300/70 dark:hover:bg-slate-700 transition-colors">
+                  Prob. Snow
+                </a>
+                <a href="https://water.noaa.gov/" target="_blank" rel="noopener noreferrer" title="NOAA National Water Prediction Service (River Gauges)" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-semibold bg-slate-200/70 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700 hover:bg-slate-300/70 dark:hover:bg-slate-700 transition-colors">
+                  Rivers
                 </a>
               </div>
             </div>
@@ -410,17 +421,36 @@
             <!-- Panel Display Toggles -->
             <div class="flex flex-wrap items-center gap-1.5">
               <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mr-1">Panels</span>
+              <button data-panel="liveObs" class="panel-toggle px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-colors">Live Obs</button>
               <button data-panel="thermal" class="panel-toggle px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-colors">Thermal</button>
               <button data-panel="wind" class="panel-toggle px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-colors">Wind</button>
               <button data-panel="moisture" class="panel-toggle px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-colors">Moisture &amp; Thunder</button>
               <button data-panel="accum" class="panel-toggle px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-colors">Accumulation</button>
+              <button data-panel="travel" class="panel-toggle px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-colors">Travel / Snow Lvl</button>
               <button data-panel="matrix" class="panel-toggle px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-colors">Precip Matrix</button>
+              <button data-panel="discussion" class="panel-toggle px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-colors">AFD / HWO</button>
               <button data-panel="periods" class="panel-toggle px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-colors">12-hr Cards</button>
               <button id="btn-reset-display" title="Reset display options" class="px-2 py-1 rounded-lg text-[11px] font-semibold text-slate-500 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-800 transition-colors">
                 Reset
               </button>
             </div>
           </div>
+
+          <!-- Panel 0: Live Nearest Station Observations -->
+          <article id="panel-liveObs" class="rounded-2xl border border-slate-300/80 dark:border-slate-800 bg-white/95 dark:bg-slate-900/90 backdrop-blur px-4 py-3 shadow-sm">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
+              <div class="flex flex-wrap items-center gap-2 min-w-0">
+                <span class="inline-flex items-center gap-1.5 text-xs font-extrabold text-slate-900 dark:text-white shrink-0">
+                  <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                  Live Station Obs
+                </span>
+                <select id="obs-station-select" aria-label="Select nearby weather station" class="px-2 py-1 rounded-lg text-[11px] font-mono bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-100 max-w-[260px] truncate"></select>
+              </div>
+              <span id="obs-age" class="text-[11px] font-mono text-slate-500 dark:text-slate-400 shrink-0">--</span>
+            </div>
+            <div id="obs-pills" class="flex flex-wrap items-center gap-2 text-xs font-mono"></div>
+            <p id="obs-empty" class="hidden text-xs text-slate-500 dark:text-slate-400">No recent station observation available nearby.</p>
+          </article>
 
           <!-- Window KPI Summary Strip -->
           <div id="kpi-strip" class="grid grid-cols-2 lg:grid-cols-4 gap-3">
@@ -542,6 +572,26 @@
             </div>
           </article>
 
+          <!-- Panel 4.5: Mountain Travel, Visibility & Snow Level -->
+          <article id="panel-travel" class="rounded-2xl border border-slate-300/80 dark:border-slate-800 bg-white/95 dark:bg-slate-900/90 backdrop-blur p-4 sm:p-5 shadow-sm">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 mb-3">
+              <div>
+                <h3 class="text-sm font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
+                  <i data-lucide="eye" class="w-4 h-4 text-cyan-500"></i>
+                  Visibility, Snow Level &amp; Cloud Ceiling
+                </h3>
+                <div id="travel-summary-strip" class="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11px] font-mono text-slate-600 dark:text-slate-300 mt-0.5">
+                  <span>Min Vis: -- mi</span>
+                  <span>Snow Level: -- ft</span>
+                </div>
+              </div>
+              <div id="toggles-travel" class="flex flex-wrap items-center gap-1.5"></div>
+            </div>
+            <div class="relative h-48 sm:h-52 w-full">
+              <canvas id="chart-travel"></canvas>
+            </div>
+          </article>
+
           <!-- Panel 5: Precip Type Matrix -->
           <article id="panel-matrix" class="rounded-2xl border border-slate-300/80 dark:border-slate-800 bg-white/95 dark:bg-slate-900/90 backdrop-blur p-4 sm:p-5 shadow-sm">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
@@ -572,6 +622,33 @@
               </div>
               <span id="matrix-summary" class="font-mono"></span>
             </div>
+          </article>
+
+          <!-- Panel 5.5: Inline NWS Forecaster Briefing (AFD & HWO, collapsed by default) -->
+          <article id="panel-discussion" class="rounded-2xl border border-slate-300/80 dark:border-slate-800 bg-white/95 dark:bg-slate-900/90 backdrop-blur shadow-sm overflow-hidden">
+            <details id="discussion-details" class="group">
+              <summary class="flex items-center justify-between gap-3 px-4 sm:px-5 py-3.5 cursor-pointer list-none hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
+                <div class="flex flex-wrap items-center gap-2 min-w-0">
+                  <i data-lucide="file-text" class="w-4 h-4 text-sky-500 shrink-0"></i>
+                  <span class="text-sm font-extrabold text-slate-900 dark:text-white">NWS Forecaster Briefing (AFD &amp; HWO)</span>
+                  <span id="discussion-office-badge" class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300">--</span>
+                </div>
+                <div class="flex items-center gap-2 shrink-0 text-[11px] font-mono text-slate-500 dark:text-slate-400">
+                  <span id="discussion-time" class="hidden sm:inline">Tap to read</span>
+                  <i data-lucide="chevron-down" class="w-4 h-4 transition-transform group-open:rotate-180"></i>
+                </div>
+              </summary>
+              <div class="border-t border-slate-200 dark:border-slate-800 p-4 sm:p-5 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="inline-flex items-center gap-1 bg-slate-200/80 dark:bg-slate-800 p-1 rounded-xl">
+                    <button type="button" id="tab-afd" class="px-3 py-1 rounded-lg text-xs font-bold bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm">Area Forecast Discussion</button>
+                    <button type="button" id="tab-hwo" class="px-3 py-1 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300">Hazardous Weather Outlook</button>
+                  </div>
+                  <span id="discussion-issued-inline" class="text-[11px] font-mono text-slate-500 dark:text-slate-400"></span>
+                </div>
+                <pre id="discussion-text" class="text-xs font-mono leading-relaxed whitespace-pre-wrap text-slate-700 dark:text-slate-200 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl p-3.5 max-h-96 overflow-y-auto thin-scroll">Loading forecaster text...</pre>
+              </div>
+            </details>
           </article>
 
           <!-- Panel 6: 12-Hour Detailed Forecast Cards -->
@@ -803,11 +880,14 @@
         accumMode: 'hourly',
         showAllPeriods: false,
         panels: {
+          liveObs: true,
           thermal: true,
           wind: true,
           moisture: true,
           accum: true,
+          travel: true,
           matrix: true,
+          discussion: true,
           periods: true
         },
         series: {
@@ -818,14 +898,19 @@
           heatIndex: false,
           windSpeed: true,
           windGust: true,
+          transportWind: false,
           windArrows: true,
           pop: true,
           thunder: true,
+          lal: false,
           rh: true,
           sky: true,
           snow: true,
           qpf: true,
-          ice: true
+          ice: true,
+          visibility: true,
+          snowLevel: true,
+          ceiling: false
         }
       };
 
@@ -841,11 +926,13 @@
         wind: [
           { key: 'windSpeed', label: 'Sustained', color: '#0ea5e9', colorLight: '#0284c7' },
           { key: 'windGust', label: 'Gusts', color: '#fb7185', colorLight: '#e11d48' },
+          { key: 'transportWind', label: 'Transport Wind', color: '#a78bfa', colorLight: '#7c3aed' },
           { key: 'windArrows', label: 'Dir Arrows', color: '#94a3b8', colorLight: '#475569' }
         ],
         moisture: [
           { key: 'pop', label: 'Precip %', color: '#6366f1', colorLight: '#4f46e5' },
           { key: 'thunder', label: 'Thunder %', color: '#facc15', colorLight: '#ca8a04' },
+          { key: 'lal', label: 'Lightning (LAL)', color: '#fb923c', colorLight: '#ea580c' },
           { key: 'rh', label: 'Humidity %', color: '#2dd4bf', colorLight: '#0f766e' },
           { key: 'sky', label: 'Sky Cover %', color: '#94a3b8', colorLight: '#64748b' }
         ],
@@ -853,6 +940,11 @@
           { key: 'snow', label: 'Snow (in)', color: '#38bdf8', colorLight: '#0284c7' },
           { key: 'qpf', label: 'Liquid QPF (in)', color: '#34d399', colorLight: '#059669' },
           { key: 'ice', label: 'Ice (in)', color: '#e879f9', colorLight: '#c026d3' }
+        ],
+        travel: [
+          { key: 'visibility', label: 'Visibility (mi)', color: '#22d3ee', colorLight: '#0891b2' },
+          { key: 'snowLevel', label: 'Snow Level (ft)', color: '#38bdf8', colorLight: '#0284c7' },
+          { key: 'ceiling', label: 'Cloud Ceiling (ft)', color: '#94a3b8', colorLight: '#64748b' }
         ]
       };
 
@@ -879,11 +971,15 @@
       let resetConfirmArmed = false;
       let resetConfirmTimer = null;
 
+      let obsState = { stations: [], obsById: {}, selectedId: null };
+      let discussionState = { office: null, afd: null, hwo: null, activeTab: 'afd' };
+
       const charts = {
         thermal: null,
         wind: null,
         moisture: null,
-        accum: null
+        accum: null,
+        travel: null
       };
 
       function clonePrefs(p) {
@@ -1161,6 +1257,20 @@
         return val / 25.4; // mm default
       }
 
+      function convertElevFt(val, uom = '') {
+        if (val == null || !Number.isFinite(val)) return null;
+        if (uom.includes('ft') || uom.includes('foot')) return val;
+        if (uom.includes('km')) return val * 3280.84;
+        return val * 3.28084; // m default
+      }
+
+      function convertVisMi(val, uom = '') {
+        if (val == null || !Number.isFinite(val)) return null;
+        if (uom.includes('mi')) return val;
+        if (uom.includes('km')) return val * 0.621371;
+        return val / 1609.344; // m default
+      }
+
       function degToCompass(deg) {
         if (deg == null || !Number.isFinite(deg)) return '--';
         const dirs = ['N', 'NNE', 'NE', 'ENE', 'E', 'ESE', 'SE', 'SSE', 'S', 'SSW', 'SW', 'WSW', 'W', 'WNW', 'NW', 'NNW'];
@@ -1245,9 +1355,14 @@
             sky: null,
             windSpeed: null,
             windGust: null,
+            transportWind: null,
             windDir: null,
             pop: null,
             thunder: null,
+            lal: null,
+            visibility: null,
+            snowLevel: null,
+            ceiling: null,
             snow: 0,
             qpf: 0,
             ice: 0,
@@ -1321,9 +1436,14 @@
           fillIntensive(gridProps.skyCover, 'sky', v => Math.max(0, Math.min(100, v)));
           fillIntensive(gridProps.windSpeed, 'windSpeed', convertSpeedMph);
           fillIntensive(gridProps.windGust, 'windGust', convertSpeedMph);
+          fillIntensive(gridProps.transportWindSpeed, 'transportWind', convertSpeedMph);
           fillIntensive(gridProps.windDirection, 'windDir', v => ((v % 360) + 360) % 360);
           fillIntensive(gridProps.probabilityOfPrecipitation, 'pop', v => Math.max(0, Math.min(100, v)));
           fillIntensive(gridProps.probabilityOfThunder, 'thunder', v => Math.max(0, Math.min(100, v)));
+          fillIntensive(gridProps.lightningActivityLevel, 'lal', v => Math.max(0, Math.min(6, v)));
+          fillIntensive(gridProps.visibility, 'visibility', convertVisMi);
+          fillIntensive(gridProps.snowLevel, 'snowLevel', convertElevFt);
+          fillIntensive(gridProps.ceilingHeight, 'ceiling', convertElevFt);
 
           fillAccumulation(gridProps.snowfallAmount, 'snow', 'hasSnowData', 'snowIntervalHrs');
           fillAccumulation(gridProps.quantitativePrecipitation, 'qpf', 'hasQpfData', 'qpfIntervalHrs');
@@ -1739,7 +1859,8 @@
             alerts,
             gridOk: Boolean(gridProps),
             gridUpdateTime: gridProps?.updateTime || null,
-            elevationFeet: elevFeet
+            elevationFeet: elevFeet,
+            elevationFeetNum: elevMeters != null ? Math.round(elevMeters * 3.28084) : null
           };
 
           if (!gridProps) {
@@ -1748,6 +1869,10 @@
 
           renderAlerts(alerts);
           renderAllForecastViews();
+
+          // Non-blocking background fetches for Live Station Obs & NWS AFD/HWO text
+          fetchLiveObservations(props.observationStations, mySeq);
+          fetchDiscussions(props.gridId, mySeq);
 
           loadingEl.classList.add('hidden');
           contentEl.classList.remove('hidden');
@@ -1763,6 +1888,185 @@
             `<i data-lucide="alert-circle" class="w-3.5 h-3.5 text-rose-500"></i> Error`;
           safeIcons();
         }
+      }
+
+      /**
+       * Live Nearest Station Observations (non-blocking)
+       */
+      async function fetchLiveObservations(stationsUrl, seq) {
+        obsState = { stations: [], obsById: {}, selectedId: null };
+        renderLiveObs();
+        if (!stationsUrl) return;
+        try {
+          const stRes = await fetch(stationsUrl);
+          if (!stRes.ok || seq !== fetchSeq) return;
+          const stJson = await stRes.json();
+          if (seq !== fetchSeq) return;
+          const features = Array.isArray(stJson?.features) ? stJson.features.slice(0, 4) : [];
+          obsState.stations = features.map(f => ({
+            id: f.properties?.stationIdentifier,
+            name: f.properties?.name || f.properties?.stationIdentifier || 'Station'
+          })).filter(s => s.id);
+          if (!obsState.stations.length) {
+            renderLiveObs();
+            return;
+          }
+          const obsResults = await Promise.allSettled(
+            obsState.stations.map(s =>
+              fetch(`https://api.weather.gov/stations/${encodeURIComponent(s.id)}/observations/latest`)
+                .then(r => r.ok ? r.json() : null)
+            )
+          );
+          if (seq !== fetchSeq) return;
+          obsState.stations.forEach((s, i) => {
+            if (obsResults[i].status === 'fulfilled' && obsResults[i].value?.properties) {
+              obsState.obsById[s.id] = obsResults[i].value.properties;
+            }
+          });
+          // Pick first station that actually has temperature or wind data
+          const best = obsState.stations.find(s => {
+            const p = obsState.obsById[s.id];
+            return p && (p.temperature?.value != null || p.windSpeed?.value != null);
+          }) || obsState.stations[0];
+          obsState.selectedId = best?.id || null;
+          renderLiveObs();
+        } catch (_) {
+          if (seq === fetchSeq) renderLiveObs();
+        }
+      }
+
+      function renderLiveObs() {
+        const selectEl = document.getElementById('obs-station-select');
+        const ageEl = document.getElementById('obs-age');
+        const pillsEl = document.getElementById('obs-pills');
+        const emptyEl = document.getElementById('obs-empty');
+        if (!selectEl) return;
+
+        if (!obsState.stations.length) {
+          selectEl.innerHTML = '<option>Loading / unavailable</option>';
+          ageEl.textContent = '--';
+          pillsEl.innerHTML = '';
+          emptyEl.classList.remove('hidden');
+          return;
+        }
+
+        selectEl.innerHTML = obsState.stations.map(s =>
+          `<option value="${escapeHtml(s.id)}" ${s.id === obsState.selectedId ? 'selected' : ''}>${escapeHtml(s.id)} — ${escapeHtml(s.name)}</option>`
+        ).join('');
+
+        const obs = obsState.obsById[obsState.selectedId];
+        if (!obs) {
+          ageEl.textContent = 'No recent report';
+          pillsEl.innerHTML = '';
+          emptyEl.classList.remove('hidden');
+          return;
+        }
+
+        emptyEl.classList.add('hidden');
+        if (obs.timestamp) {
+          const mins = Math.max(0, Math.round((Date.now() - Date.parse(obs.timestamp)) / 60000));
+          const tStr = new Date(obs.timestamp).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+          ageEl.textContent = Number.isFinite(mins)
+            ? (mins < 60 ? `${mins}m ago (${tStr})` : `${Math.round(mins / 60)}h ago (${tStr})`)
+            : tStr;
+        } else {
+          ageEl.textContent = '--';
+        }
+
+        const pill = (label, val, cls = 'bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-100') =>
+          `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-slate-300/70 dark:border-slate-700 ${cls}"><span class="text-[10px] uppercase text-slate-500 dark:text-slate-400">${label}</span><strong>${escapeHtml(val)}</strong></span>`;
+
+        const items = [];
+        if (obs.temperature?.value != null) {
+          const tf = Math.round(convertTempF(obs.temperature.value, obs.temperature.unitCode || 'wmoUnit:degC'));
+          items.push(pill('Temp', `${tf}°F`));
+        }
+        if (obs.windSpeed?.value != null || obs.windGust?.value != null) {
+          const ws = obs.windSpeed?.value != null ? Math.round(convertSpeedMph(obs.windSpeed.value, obs.windSpeed.unitCode || 'wmoUnit:km_h-1')) : '--';
+          const wg = obs.windGust?.value != null ? ` G${Math.round(convertSpeedMph(obs.windGust.value, obs.windGust.unitCode || 'wmoUnit:km_h-1'))}` : '';
+          const wd = obs.windDirection?.value != null ? ` ${degToCompass(obs.windDirection.value)}` : '';
+          items.push(pill('Wind', `${ws}${wg} mph${wd}`));
+        }
+        if (obs.visibility?.value != null) {
+          const vis = convertVisMi(obs.visibility.value, obs.visibility.unitCode || 'wmoUnit:m');
+          if (vis != null) items.push(pill('Vis', `${vis >= 10 ? Math.round(vis) : vis.toFixed(1)} mi`));
+        }
+        if (obs.dewpoint?.value != null) {
+          const df = Math.round(convertTempF(obs.dewpoint.value, obs.dewpoint.unitCode || 'wmoUnit:degC'));
+          items.push(pill('Dewpt', `${df}°F`));
+        }
+        if (obs.relativeHumidity?.value != null) {
+          items.push(pill('RH', `${Math.round(obs.relativeHumidity.value)}%`));
+        }
+        if (obs.barometricPressure?.value != null) {
+          const inHg = (obs.barometricPressure.value * 0.0002953).toFixed(2);
+          items.push(pill('Pres', `${inHg} inHg`));
+        }
+        if (obs.textDescription) {
+          items.push(pill('Sky', obs.textDescription, 'bg-sky-500/10 text-sky-800 dark:text-sky-300 border-sky-500/25'));
+        }
+        pillsEl.innerHTML = items.length ? items.join('') : '<span class="text-slate-500">Station online, no sensor values reported.</span>';
+      }
+
+      /**
+       * Inline NWS Area Forecast Discussion (AFD) & Hazardous Weather Outlook (HWO)
+       */
+      async function fetchDiscussions(wfo, seq) {
+        discussionState = { office: wfo || null, afd: null, hwo: null, activeTab: discussionState.activeTab || 'afd' };
+        renderDiscussion();
+        if (!wfo) return;
+
+        const fetchLatestProduct = async type => {
+          const listRes = await fetch(`https://api.weather.gov/products/types/${type}/locations/${encodeURIComponent(wfo)}`);
+          if (!listRes.ok) return null;
+          const listJson = await listRes.json();
+          const latestUrl = listJson?.['@graph']?.[0]?.['@id'];
+          if (!latestUrl) return null;
+          const prodRes = await fetch(latestUrl);
+          if (!prodRes.ok) return null;
+          return prodRes.json();
+        };
+
+        const [afdRes, hwoRes] = await Promise.allSettled([
+          fetchLatestProduct('AFD'),
+          fetchLatestProduct('HWO')
+        ]);
+        if (seq !== fetchSeq) return;
+        if (afdRes.status === 'fulfilled') discussionState.afd = afdRes.value;
+        if (hwoRes.status === 'fulfilled') discussionState.hwo = hwoRes.value;
+        renderDiscussion();
+      }
+
+      function renderDiscussion() {
+        const badgeEl = document.getElementById('discussion-office-badge');
+        const timeEl = document.getElementById('discussion-time');
+        const inlineEl = document.getElementById('discussion-issued-inline');
+        const textEl = document.getElementById('discussion-text');
+        const tabAfd = document.getElementById('tab-afd');
+        const tabHwo = document.getElementById('tab-hwo');
+        if (!badgeEl) return;
+
+        badgeEl.textContent = discussionState.office ? `NWS ${discussionState.office}` : '--';
+        const isAfd = discussionState.activeTab === 'afd';
+        tabAfd.className = isAfd
+          ? 'px-3 py-1 rounded-lg text-xs font-bold bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm'
+          : 'px-3 py-1 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300';
+        tabHwo.className = !isAfd
+          ? 'px-3 py-1 rounded-lg text-xs font-bold bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm'
+          : 'px-3 py-1 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300';
+
+        const prod = isAfd ? discussionState.afd : discussionState.hwo;
+        if (prod?.issuanceTime) {
+          const tStr = new Date(prod.issuanceTime).toLocaleString([], { weekday: 'short', hour: 'numeric', minute: '2-digit' });
+          timeEl.textContent = `Issued ${tStr}`;
+          inlineEl.textContent = `Issued ${tStr}`;
+        } else {
+          timeEl.textContent = 'Tap to read';
+          inlineEl.textContent = '';
+        }
+        textEl.textContent = prod?.productText
+          ? prod.productText.trim()
+          : (discussionState.office ? `No recent ${isAfd ? 'AFD' : 'HWO'} available for ${discussionState.office}.` : 'Waiting for forecast office...');
       }
 
       /**
@@ -2217,6 +2521,7 @@
         const windAvail = {
           windSpeed: slice.some(b => b.windSpeed != null),
           windGust: slice.some(b => b.windGust != null),
+          transportWind: slice.some(b => b.transportWind != null),
           windArrows: slice.some(b => b.windDir != null)
         };
         renderSeriesToggles('wind', windAvail);
@@ -2253,6 +2558,20 @@
             fill: false
           });
         }
+        if (prefs.series.transportWind && windAvail.transportWind) {
+          const c = dark ? '#a78bfa' : '#7c3aed';
+          windDatasets.push({
+            label: 'Transport Wind (mph)',
+            data: slice.map(b => b.transportWind != null ? Math.round(b.transportWind) : null),
+            borderColor: c,
+            borderWidth: 1.8,
+            borderDash: [2, 3],
+            tension: 0.28,
+            spanGaps: true,
+            pointRadius: 0,
+            fill: false
+          });
+        }
 
         const windOpts = baseChartOptions(slice, {
           min: 0,
@@ -2280,6 +2599,7 @@
         const moistAvail = {
           pop: slice.some(b => b.pop != null),
           thunder: slice.some(b => b.thunder != null),
+          lal: slice.some(b => b.lal != null),
           rh: slice.some(b => b.rh != null),
           sky: slice.some(b => b.sky != null)
         };
@@ -2360,17 +2680,48 @@
             order: 1
           });
         }
+        if (prefs.series.lal && moistAvail.lal) {
+          const c = dark ? '#fb923c' : '#ea580c';
+          moistDatasets.push({
+            type: 'line',
+            label: 'Lightning (LAL 1-6)',
+            yAxisID: 'yLal',
+            data: slice.map(b => b.lal != null ? b.lal : null),
+            borderColor: c,
+            borderWidth: 2,
+            borderDash: [4, 2],
+            tension: 0.15,
+            spanGaps: true,
+            pointRadius: slice.map(b => (b.lal || 0) > 1 ? 3 : 0),
+            fill: false,
+            order: 0
+          });
+        }
+
+        const moistOpts = baseChartOptions(slice, {
+          min: 0,
+          max: 100,
+          ticks: { stepSize: 25, callback: v => `${v}%` }
+        }, {
+          label: ctx => ctx.dataset.yAxisID === 'yLal'
+            ? `Lightning (LAL): ${ctx.parsed.y != null ? `${ctx.parsed.y} / 6` : '--'}`
+            : `${ctx.dataset.label}: ${ctx.parsed.y != null ? `${ctx.parsed.y}%` : '--'}`
+        });
+        if (prefs.series.lal && moistAvail.lal) {
+          moistOpts.scales.yLal = {
+            type: 'linear',
+            position: 'right',
+            min: 0,
+            max: 6,
+            ticks: { stepSize: 1, color: dark ? '#fb923c' : '#ea580c', font: { size: 10, family: 'JetBrains Mono, monospace' } },
+            grid: { display: false }
+          };
+        }
 
         recreateChart('moisture', 'chart-moisture', {
           type: 'line',
           data: { labels, datasets: moistDatasets },
-          options: baseChartOptions(slice, {
-            min: 0,
-            max: 100,
-            ticks: { stepSize: 25, callback: v => `${v}%` }
-          }, {
-            label: ctx => `${ctx.dataset.label}: ${ctx.parsed.y != null ? `${ctx.parsed.y}%` : '--'}`
-          }),
+          options: moistOpts,
           plugins: [midnightAndCrosshairPlugin]
         }, slice);
 
@@ -2488,6 +2839,126 @@
             label: ctx => `${ctx.dataset.label}: ${Number(ctx.parsed.y || 0).toFixed(2)}"`
           }),
           plugins: [midnightAndCrosshairPlugin]
+        }, slice);
+
+        // --- 5. Travel, Visibility & Snow Level Chart ---
+        const travelAvail = {
+          visibility: slice.some(b => b.visibility != null),
+          snowLevel: slice.some(b => b.snowLevel != null),
+          ceiling: slice.some(b => b.ceiling != null)
+        };
+        renderSeriesToggles('travel', travelAvail);
+
+        const visVals = slice.map(b => b.visibility).filter(v => v != null);
+        const snowLvlVals = slice.map(b => b.snowLevel).filter(v => v != null);
+        const minVis = visVals.length ? Math.min(...visVals) : null;
+        const minSL = snowLvlVals.length ? Math.round(Math.min(...snowLvlVals)).toLocaleString() : null;
+        const maxSL = snowLvlVals.length ? Math.round(Math.max(...snowLvlVals)).toLocaleString() : null;
+        const spotElevStr = forecastData.elevationFeetNum != null ? `${forecastData.elevationFeetNum.toLocaleString()} ft` : '--';
+        document.getElementById('travel-summary-strip').innerHTML = `
+          <span class="font-bold ${minVis != null && minVis < 1 ? 'text-amber-600 dark:text-amber-400' : 'text-cyan-600 dark:text-cyan-400'}">Min Vis: ${minVis != null ? (minVis >= 10 ? Math.round(minVis) : minVis.toFixed(1)) + ' mi' : 'n/a'}</span>
+          <span class="font-bold text-sky-600 dark:text-sky-400">Snow Lvl: ${minSL ? `${minSL}–${maxSL} ft` : 'n/a'}</span>
+          <span class="text-slate-500">(Spot elev: ${spotElevStr})</span>
+        `;
+
+        const travelDatasets = [];
+        if (prefs.series.visibility && travelAvail.visibility) {
+          const c = dark ? '#22d3ee' : '#0891b2';
+          travelDatasets.push({
+            label: 'Visibility (mi)',
+            yAxisID: 'y',
+            data: slice.map(b => b.visibility != null ? Number(b.visibility.toFixed(1)) : null),
+            borderColor: c,
+            backgroundColor: c + '1f',
+            borderWidth: 2.2,
+            tension: 0.25,
+            spanGaps: true,
+            pointRadius: slice.length <= 24 ? 2 : 0,
+            fill: true
+          });
+        }
+        if (prefs.series.snowLevel && travelAvail.snowLevel) {
+          const c = dark ? '#38bdf8' : '#0284c7';
+          travelDatasets.push({
+            label: 'Snow Level (ft)',
+            yAxisID: 'yElev',
+            data: slice.map(b => b.snowLevel != null ? Math.round(b.snowLevel) : null),
+            borderColor: c,
+            borderWidth: 2.2,
+            borderDash: [5, 3],
+            tension: 0.25,
+            spanGaps: true,
+            pointRadius: 0,
+            fill: false
+          });
+        }
+        if (prefs.series.ceiling && travelAvail.ceiling) {
+          const c = dark ? '#94a3b8' : '#64748b';
+          travelDatasets.push({
+            label: 'Cloud Ceiling (ft)',
+            yAxisID: 'yElev',
+            data: slice.map(b => b.ceiling != null ? Math.round(b.ceiling) : null),
+            borderColor: c,
+            borderWidth: 1.6,
+            borderDash: [2, 3],
+            tension: 0.25,
+            spanGaps: true,
+            pointRadius: 0,
+            fill: false
+          });
+        }
+
+        const travelOpts = baseChartOptions(slice, {
+          min: 0,
+          suggestedMax: 10,
+          ticks: { callback: v => `${v} mi` }
+        }, {
+          label: ctx => ctx.dataset.yAxisID === 'yElev'
+            ? `${ctx.dataset.label}: ${ctx.parsed.y != null ? `${Number(ctx.parsed.y).toLocaleString()} ft` : '--'}`
+            : `${ctx.dataset.label}: ${ctx.parsed.y != null ? `${ctx.parsed.y} mi` : '--'}`
+        });
+        travelOpts.scales.yElev = {
+          type: 'linear',
+          position: 'right',
+          ticks: {
+            color: dark ? '#38bdf8' : '#0284c7',
+            font: { size: 10, family: 'JetBrains Mono, monospace' },
+            callback: v => `${(v / 1000).toFixed(1)}k ft`
+          },
+          grid: { display: false }
+        };
+
+        const spotElevationLinePlugin = {
+          id: 'spotElevLine',
+          afterDatasetsDraw(chart) {
+            const elev = forecastData?.elevationFeetNum;
+            const yScale = chart.scales?.yElev;
+            if (elev == null || !yScale || !chart.chartArea) return;
+            if (elev < yScale.min || elev > yScale.max) return;
+            const y = yScale.getPixelForValue(elev);
+            const { ctx, chartArea } = chart;
+            ctx.save();
+            ctx.beginPath();
+            ctx.setLineDash([4, 4]);
+            ctx.strokeStyle = dark ? 'rgba(251, 191, 36, 0.7)' : 'rgba(217, 119, 6, 0.75)';
+            ctx.lineWidth = 1.25;
+            ctx.moveTo(chartArea.left, y);
+            ctx.lineTo(chartArea.right, y);
+            ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.fillStyle = dark ? 'rgba(251, 191, 36, 0.9)' : 'rgba(180, 83, 9, 0.9)';
+            ctx.font = '700 10px JetBrains Mono, monospace';
+            ctx.textAlign = 'right';
+            ctx.fillText(`Spot ${elev.toLocaleString()} ft`, chartArea.right - 4, y - 4);
+            ctx.restore();
+          }
+        };
+
+        recreateChart('travel', 'chart-travel', {
+          type: 'line',
+          data: { labels, datasets: travelDatasets },
+          options: travelOpts,
+          plugins: [midnightAndCrosshairPlugin, spotElevationLinePlugin]
         }, slice);
       }
 
@@ -2894,6 +3365,22 @@
           prefs.showAllPeriods = !prefs.showAllPeriods;
           savePrefs();
           renderForecastPeriods();
+        });
+
+        // Live Station Selector
+        document.getElementById('obs-station-select').addEventListener('change', e => {
+          obsState.selectedId = e.target.value;
+          renderLiveObs();
+        });
+
+        // AFD / HWO Tabs
+        document.getElementById('tab-afd').addEventListener('click', () => {
+          discussionState.activeTab = 'afd';
+          renderDiscussion();
+        });
+        document.getElementById('tab-hwo').addEventListener('click', () => {
+          discussionState.activeTab = 'hwo';
+          renderDiscussion();
         });
 
         // Shortcut Modal
